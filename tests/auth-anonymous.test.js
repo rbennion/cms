@@ -19,6 +19,7 @@ const p = params(1);
 const routes = [
   ["/api/people", "@/app/api/people/route.js", ["GET", "POST"]],
   ["/api/people/[id]", "@/app/api/people/[id]/route.js", ["GET", "PUT", "DELETE"]],
+  ["/api/people/[id]/merge", "@/app/api/people/[id]/merge/route.js", ["GET", "POST"]],
   ["/api/companies", "@/app/api/companies/route.js", ["GET", "POST"]],
   ["/api/companies/[id]", "@/app/api/companies/[id]/route.js", ["GET", "PUT", "DELETE"]],
   ["/api/schools", "@/app/api/schools/route.js", ["GET", "POST"]],

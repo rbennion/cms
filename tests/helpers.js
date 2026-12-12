@@ -22,4 +22,5 @@ export async function cleanupTestRecords() {
   await query("DELETE FROM schools WHERE name LIKE ?", [`${TEST_PREFIX}%`]);
   await query("DELETE FROM companies WHERE name LIKE ?", [`${TEST_PREFIX}%`]);
   await query("DELETE FROM people WHERE first_name LIKE ?", [`${TEST_PREFIX}%`]);
+  await query("DELETE FROM person_merges WHERE removed_name LIKE ?", [`${TEST_PREFIX}%`]);
 }

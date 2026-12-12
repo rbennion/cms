@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,18 +52,25 @@ import {
   UsersRound,
   TrendingUp,
   ArrowLeft,
+  GitMerge,
 } from "lucide-react";
 import { CertificationPanel } from "@/components/certifications/certification-panel";
 import { WaiversCard } from "@/components/waivers/waivers-card";
 import { RELATIONSHIPS, relationshipLabel } from "@/lib/family";
+import { MergePersonDialog } from "@/components/people/merge-person-dialog";
 
 export default function PersonDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
+  const { data: session } = useSession();
+  const isAdmin = Boolean(session?.user?.isAdmin);
   const [person, setPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showDelete, setShowDelete] = useState(false);
+  const [showMerge, setShowMerge] = useState(false);
+  // Bumped after a merge so cards that load their own data (waivers) load again.
+  const [mergeCount, setMergeCount] = useState(0);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileData, setProfileData] = useState({
     first_name: "",
@@ -517,6 +525,12 @@ export default function PersonDetailPage() {
         title={`${person.first_name} ${person.last_name}`}
         description={person.title}
       >
+        {isAdmin && (
+          <Button variant="outline" size="sm" onClick={() => setShowMerge(true)}>
+            <GitMerge className="h-4 w-4 mr-2" />
+            Merge
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon"
@@ -676,6 +690,17 @@ export default function PersonDetailPage() {
                       <span className="text-sm break-all">
                         {person.facebook_handle}
                       </span>
+                    </div>
+                  )}
+                  {person.merges?.length > 0 && (
+                    <div className="border-t pt-3 space-y-1">
+                      {person.merges.map((m) => (
+                        <p key={m.id} className="text-xs text-muted-foreground">
+                          Merged with {m.removed_name} (#{m.removed_person_id})
+                          {m.merged_by_name ? ` by ${m.merged_by_name}` : ""},{" "}
+                          {formatDate(m.merged_at)}
+                        </p>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -1386,7 +1411,7 @@ export default function PersonDetailPage() {
               </CardContent>
             </Card>
 
-            <WaiversCard personId={person.id} />
+            <WaiversCard key={`${person.id}-${mergeCount}`} personId={person.id} />
 
             {/* Notes Section */}
             <div>
@@ -1400,6 +1425,18 @@ export default function PersonDetailPage() {
           </div>
         </div>
       </div>
+
+      {isAdmin && (
+        <MergePersonDialog
+          open={showMerge}
+          onOpenChange={setShowMerge}
+          person={person}
+          onMerged={() => {
+            setMergeCount((n) => n + 1);
+            fetchPerson();
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={showDelete}

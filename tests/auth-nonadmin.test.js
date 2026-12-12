@@ -20,6 +20,7 @@ const adminOnly = [
   ["/api/debug", "@/app/api/debug/route.js", ["GET"]],
   ["/api/setup/purge", "@/app/api/setup/purge/route.js", ["POST"]],
   ["/api/setup/seed", "@/app/api/setup/seed/route.js", ["GET"]],
+  ["/api/people/[id]/merge", "@/app/api/people/[id]/merge/route.js", ["GET", "POST"]],
 ];
 
 describe("an ordinary account cannot do administrator things", () => {

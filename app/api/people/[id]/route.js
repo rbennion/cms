@@ -4,6 +4,7 @@ import { attachBgExpiry } from "@/lib/certifications-server";
 import { requireAuth } from "@/lib/api-auth";
 import { FAMILY_MEMBERS_SQL, linkFamily, unlinkFamily } from "@/lib/family";
 import { findEmailOwner, sameEmail, emailTakenConflict } from "@/lib/people-server";
+import { mergesInto } from "@/lib/person-merge-server";
 
 export const dynamic = 'force-dynamic'
 
@@ -117,6 +118,9 @@ export async function GET(request, { params }) {
     // Get family members (bidirectional relationship)
     const family_members = await all(FAMILY_MEMBERS_SQL, [id, id, id, id])
 
+    // Other records of this person that were merged into this one
+    const merges = await mergesInto(id)
+
     return NextResponse.json({
       ...person,
       companies,
@@ -128,6 +132,7 @@ export async function GET(request, { params }) {
       donations,
       notes,
       family_members,
+      merges,
     });
   } catch (error) {
     console.error("Error fetching person:", error);
