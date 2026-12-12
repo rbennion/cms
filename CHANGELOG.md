@@ -4,6 +4,18 @@ All notable changes to the Fight Club CRM application will be documented in this
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.10.2] - 2026-12-11
+
+### Added
+- Merge duplicate people. Admins see a Merge button on each person's page. Search for the other record of the same person by name, email or phone, and the two records open side by side with every difference highlighted. The record you started from is the one that stays.
+- Where the two records have different values, choose which one to keep. Where only one record has a value, that value is kept. If both records have a certification, choose which one to keep.
+- Everything on the other record moves to the one that stays: groups (as student, parent or leader), family members, schools, companies, roles, certification, waivers, notes, donations and event check-ins. Anything both records already had is kept once. Then the other record is removed.
+- A merge happens all at once or not at all. If anything goes wrong, both records stay exactly as they were. Cancel at any step changes nothing.
+- The page of the record that stays shows who merged it and when. A full copy of the removed record is kept, so a wrong merge can be traced and fixed.
+
+### Operations
+- Migration 016 adds the person_merges table for the merge history. Additive only. Applies automatically during the Vercel build.
+
 ## [0.10.1] - 2026-11-12
 
 ### Added
